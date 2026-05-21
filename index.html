@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LOVIN 門市全品項合理性稽核系統</title>
+    <title>LOVIN 門市全品項智慧稽核系統 (進銷存完美版)</title>
     <style>
         :root {
-            --primary-color: #E2F0D9; /* 奶油淡綠 */
-            --primary-dark: #70AD47;  /* 專櫃深綠 */
-            --bg-color: #FAFAFA;      /* 乳白基底 */
+            --primary-color: #E2F0D9; 
+            --primary-dark: #70AD47;  
+            --bg-color: #FAFAFA;      
             --card-bg: #FFFFFF;
             --text-main: #333333;
             --danger: #FFC7CE;
@@ -27,14 +27,345 @@
             padding: 20px;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+        .container { max-width: 1300px; margin: 0 auto; }
 
         header {
             text-align: center;
             padding: 20px 0;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        header h1 { margin: 0; font-size: 24px; color: var(--primary-dark); letter-spacing: 1px; }
+
+        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; }
+
+        .tab-btn {
+            background-color: #EDEDED; border: none; padding: 10px 25px;
+            font-size: 16px; font-weight: bold; border-radius: 20px; cursor: pointer; transition: all 0.3s;
+        }
+
+        .tab-btn.active { background-color: var(--primary-dark); color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        .main-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 25px; }
+
+        @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card-bg); border-radius: 12px; padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #EAEAEA;
+        }
+
+        .card h2 {
+            margin-top: 0; font-size: 18px; color: var(--primary-dark);
+            border-left: 4px solid var(--primary-dark); padding-left: 10px; margin-bottom: 20px;
+        }
+
+        .section-title {
+            background-color: #F2F2F2; padding: 6px 10px; font-weight: bold;
+            font-size: 14px; margin-top: 20px; margin-bottom: 10px; border-radius: 4px; color: #444;
+        }
+
+        .grid-inputs {
+            display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px;
+        }
+
+        .grid-header { font-weight: bold; font-size: 12px; color: #777; text-align: center; }
+
+        label { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500;}
+
+        input, select {
+            width: 100%; padding: 8px; border: 1px solid #DDD; border-radius: 6px;
+            box-sizing: border-box; font-size: 13px; text-align: center;
+        }
+
+        input:focus { outline: none; border-color: var(--primary-dark); }
+
+        .btn {
+            background-color: var(--primary-dark); color: white; border: none; padding: 15px;
+            width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 25px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid #EEE; font-size: 12.5px; }
+        th { background-color: #F9F9F9; font-weight: 600; text-align: center;}
+        td.center { text-align: center; }
+
+        .badge { padding: 4px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; }
+        .badge-danger { background-color: var(--danger); color: var(--danger-text); }
+        .badge-warning { background-color: var(--warning); color: var(--warning-text); }
+        .badge-success { background-color: var(--success); color: var(--success-text); }
+
+        .audit-log {
+            background-color: #F8F9FA; border-left: 4px solid #6C757D; padding: 15px;
+            border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.6; white-space: pre-line; margin-top: 20px;
+        }
+        .audit-log.alert { border-left-color: #DC3545; background-color: #FFF5F5; }
+
+        .scroll-box { max-height: 650px; overflow-y: auto; padding-right: 5px; }
+        .hint-box { background-color: #EBF5FB; border-left: 4px solid #2980B9; padding: 12px; font-size: 13px; color: #2C3E50; margin-bottom: 15px; border-radius: 4px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>LOVIN 門市智慧進銷存稽核系統</h1>
+        <p>自動扣抵【週二/週五中途補貨量】，精準狙擊門市銷貨混亂與不合理帳目</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchStore('zhongshan')">中山誠品店 (日均2萬)</button>
+        <button class="tab-btn" onclick="switchStore('taipei')">台北車站店 (日均8千)</button>
+        <button class="tab-btn" onclick="switchStore('songyan')">松菸誠品店 (日均8千)</button>
+    </div>
+
+    <div class="main-grid">
+        <!-- 左側：多功能輸入表單 -->
+        <div class="card">
+            <h2 id="form-title">1. 輸入進銷存交叉數據 (中山誠品店)</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label>當前盤點時間點</label>
+                    <select id="period" onchange="updateHint()">
+                        <option value="Thu_Morning">週四早上盤點 (對 週一至週三 的帳)</option>
+                        <option value="Sun_Night">週日晚上盤點 (對 週四至週日 的帳)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>平板後台當期累積營業額 ($)</label>
+                    <input type="number" id="revenue" placeholder="輸入後台累積實收">
+                </div>
+            </div>
+
+            <div id="time-hint" class="hint-box">
+                <!-- 提示內容由 JS 動態更換 -->
+            </div>
+
+            <div class="grid-inputs" style="border-bottom: 1px solid #DDD; padding-bottom: 5px; margin-bottom: 10px;">
+                <div class="grid-header" style="text-align: left;">商品品項名稱</div>
+                <div class="grid-header" style="color: #2980B9;">中途到貨量</div>
+                <div class="grid-header" style="color: #E67E22;">平板後台銷量</div>
+                <div class="grid-header" style="color: #27AE60;">現場實際盤存</div>
+            </div>
+
+            <div class="scroll-box" id="inputs-container">
+                <!-- JavaScript 動態生成全品項 -->
+            </div>
+
+            <button class="btn" onclick="runAudit()">進行智慧進銷存稽核</button>
+        </div>
+
+        <!-- 右側：診斷分析報告 -->
+        <div class="card">
+            <h2>2. 帳實不符與防呆稽核報告</h2>
+            <p style="font-size: 13px; color: #666;">系統依據 <b>「上期實存 + 本期到貨 - 後台銷量 = 理論應存」</b> 自動對帳結果：</p>
+            
+            <div style="max-height: 400px; overflow-y: auto; border: 1px solid #EEE; border-radius: 6px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>品項</th>
+                            <th>到貨</th>
+                            <th>銷量</th>
+                            <th>實存</th>
+                            <th>應存/判定</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-table-body">
+                        <tr><td colspan="5" style="text-align:center; color:#999;">請先在左側填寫數據並點擊稽核。</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="font-size: 15px; margin-top: 25px; margin-bottom: 10px; color: #333;">🔍 店長專屬「不合理數據」照妖鏡日誌</h3>
+            <div id="audit-report" class="audit-log">
+                等待數據輸入中...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStore = 'zhongshan';
+    const storeNames = { zhongshan: '中山誠品店', taipei: '台北車站店', songyan: '松菸誠品店' };
+
+    const productList = [
+        { cat: '隨手包系列', items: ['隨手包-焦糖', '隨手包-摩卡', '隨手包-洋蔥黑豆', '隨手包-黑鑽', '隨手包-椒鹽', '隨手包-榛果1', '隨手包-芥末', '隨手包-纖果', '隨手包-堅果', '隨手包-起司', '隨手包-雞排', '隨手包-太妃', '隨手包-珍奶'] },
+        { cat: '袋裝系列(個)', items: ['袋裝-堅果10', '袋裝-纖果13', '袋裝-腰果9', '袋裝-摩卡12', '袋裝-蔓越梅10', '袋裝-葡萄乾14', '袋裝-夏威夷豆7', '袋裝-枸杞11', '袋裝-核桃9'] },
+        { cat: '罐裝系列(個)', items: ['罐裝-堅果0', '罐裝-核桃25', '罐裝-腰果0', '罐裝-夏威夷豆8', '罐裝-胡桃0'] },
+        { cat: '茶包與試吃', items: ['烏龍茶包', '紅茶包', '試吃包'] },
+        { cat: '蛋捲系列', items: ['蛋捲-夏威夷28', '蛋捲-蔓越莓13'] },
+        { cat: '核心及常態單品', items: ['焦糖肉桂', '特濃拿鐵', '起司松露', '綜合堅果(金罐)'] },
+        { cat: '烏魚子頂級系列', items: ['烏魚子禮盒展示', '烏魚子禮盒', '烏魚子(冰箱)', '烏魚子空罐'] },
+        { cat: '常態/端午節慶禮盒', items: ['鐵盒蛋捲禮盒', '大禮盒-流金', '大禮盒-金霧', '大禮盒-端午日嚐', '中禮盒-華喜', '中禮盒-流金', '中禮盒-公益', '雲朵6入禮盒', '公益6入禮盒', '中禮盒-端午果韻', '紫語禮盒'] },
+        { cat: '包材與提袋備品', items: ['大禮盒封套-日式漆金', '大禮盒封套-青花瓷', '大禮盒封套-初心邀月', '中禮盒封套-愛無限', '中禮盒封套-青花瓷', '中禮盒封套-日式漆金', '中禮盒封套-初心邀月', '紫色單入罐袋', '霧金大提袋', '中霧紫提袋', '中亮綠提袋', '中玫紅提袋', '麻布袋紅', '麻布袋藍', '麻布袋紫', '麻布袋綠', '麻布袋橘'] }
+    ];
+
+    function initForm() {
+        const container = document.getElementById('inputs-container');
+        container.innerHTML = '';
+        productList.forEach(group => {
+            const sec = document.createElement('div');
+            sec.className = 'section-title';
+            sec.innerText = group.cat;
+            container.appendChild(sec);
+            
+            group.items.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'grid-inputs';
+                const safeId = `prod_${group.cat}_${index}`;
+                row.innerHTML = `
+                    <label title="${item}">${item}</label>
+                    <input type="number" id="incoming_${safeId}" value="0" min="0" style="border-color:#2980B9;">
+                    <input type="number" id="sales_${safeId}" value="0" min="0" style="border-color:#E67E22;">
+                    <input type="number" id="stock_${safeId}" value="0" min="0" style="border-color:#27AE60;">
+                `;
+                container.appendChild(row);
+            });
+        });
+        updateHint();
+    }
+
+    function updateHint() {
+        const period = document.getElementById('period').value;
+        const hintBox = document.getElementById('time-hint');
+        if(period === 'Thu_Morning') {
+            hintBox.innerHTML = `🚚 <b>週四早上盤點模式（對週間帳）：</b><br>
+            1. 平板銷量請拉 <b>週一至週三（共3天）</b> 的累積售出數。<br>
+            2. 中途到貨量請填寫 <b>週二中午進貨</b> 的點收數量。<br>
+            3. 系統會自動對準「上期（週日晚）的殘留實存」進行扣抵。`;
+        } else {
+            hintBox.innerHTML = `🚚 <b>週日晚上盤點模式（對週末帳）：</b><br>
+            1. 平板銷量請拉 <b>週四至週日（共4天）</b> 的累積售出數。<br>
+            2. 中途到貨量請填寫 <b>週五中午進貨</b> 的大補貨數量。<br>
+            3. 系統會自動對準「上期（週四早）的殘留實存」進行扣抵。`;
+        }
+    }
+
+    function switchStore(storeKey) {
+        currentStore = storeKey;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('form-title').innerText = `1. 輸入進銷存交叉數據 (${storeNames[storeKey]})`;
+        loadStoreData(storeKey);
+    }
+
+    function saveStoreData(storeKey, dataObj) { localStorage.setItem(`lovin_v6_${storeKey}`, JSON.stringify(dataObj)); }
+    
+    // 讀取時，同時把「上期實存」當作本期的期初歷史底稿
+    function loadStoreData(storeKey) {
+        const saved = localStorage.getItem(`lovin_v6_${storeKey}`);
+        if(saved) {
+            const data = JSON.parse(saved);
+            document.getElementById('revenue').value = data.revenue || '';
+            document.getElementById('period').value = data.period || 'Thu_Morning';
+            updateHint();
+            productList.forEach(group => {
+                group.items.forEach((item, index) => {
+                    const safeId = `prod_${group.cat}_${index}`;
+                    document.getElementById(`incoming_${safeId}`).value = data[`incoming_${safeId}`] || 0;
+                    document.getElementById(`sales_${safeId}`).value = data[`sales_${safeId}`] || 0;
+                    document.getElementById(`stock_${safeId}`).value = data[`stock_${safeId}`] || 0;
+                });
+            });
+        } else {
+            document.getElementById('revenue').value = '';
+            document.querySelectorAll('input[type="number"]').forEach(input => { input.value = 0; });
+        }
+    }
+
+    function runAudit() {
+        const period = document.getElementById('period').value;
+        const revenue = Number(document.getElementById('revenue').value);
+        const tableBody = document.getElementById('audit-table-body');
+        const reportDiv = document.getElementById('audit-report');
+        tableBody.innerHTML = '';
+        
+        let logs = [];
+        let currentInputs = { revenue: revenue, period: period };
+        let allItemsChecked = [];
+
+        // 讀取上期歷史盤點，作為期初
+        // 如果是週四早上盤，期初就是週日晚上存檔；反之亦然
+        const lastPeriodKey = period === 'Thu_Morning' ? 'Sun_Night' : 'Thu_Morning';
+        const lastSaved = localStorage.getItem(`lovin_v6_${currentStore}`);
+        let lastData = lastSaved ? JSON.parse(lastSaved) : null;
+
+        productList.forEach(group => {
+            group.items.forEach((item, index) => {
+                const safeId = `prod_${group.cat}_${index}`;
+                const incoming = Number(document.getElementById(`incoming_${safeId}`).value);
+                const sales = Number(document.getElementById(`sales_${safeId}`).value);
+                const stock = Number(document.getElementById(`stock_${safeId}`).value);
+                
+                currentInputs[`incoming_${safeId}`] = incoming;
+                currentInputs[`sales_${safeId}`] = sales;
+                currentInputs[`stock_${safeId}`] = stock;
+
+                // 抓出上期該品項真正的現場實存數字，若無歷史則預設以目前實存+銷量還原
+                let lastStock = (lastData && lastData.period === lastPeriodKey) ? Number(lastData[`stock_${safeId}`]) : (stock + sales - incoming);
+                if (lastStock < 0) lastStock = 0;
+
+                // 理論應存公式 = 期初庫存 + 中途到貨 - 後台售出
+                let expectedStock = lastStock + incoming - sales;
+                if (expectedStock < 0) expectedStock = 0;
+
+                allItemsChecked.push({
+                    name: item, category: group.cat, incoming: incoming, sales: sales, stock: stock, expected: expectedStock, lastStock: lastStock
+                });
+            });
+        });
+
+        // 儲存當期成為歷史底稿
+        saveStoreData(currentStore, currentInputs);
+
+        // 渲染表格與交叉比對抓漏
+        allItemsChecked.forEach(p => {
+            let diff = p.stock - p.expected;
+            let badge = '<span class="badge badge-success">正常</span>';
+            let displayExpected = `${p.expected}`;
+
+            if (diff < -3 && !p.category.includes('包材')) {
+                badge = '<span class="badge badge-danger">現場少貨</span>';
+                displayExpected = `${p.expected} (缺 ${Math.abs(diff)})`;
+                logs.push(`🚨 【不合理少貨】「${p.name}」依公式計算應剩 ${p.expected} 包，但現場只點到 ${p.stock} 包！落差達 ${Math.abs(diff)} 包。請查明週二/五到貨點收是否有漏，或店員漏刷 POS！`);
+            } else if (diff > 3 && !p.category.includes('包材')) {
+                badge = '<span class="badge badge-warning">現場多貨</span>';
+                displayExpected = `${p.expected} (多 ${diff})`;
+                logs.push(`⚠️ 【不合理多貨】「${p.name}」公式應剩 ${p.expected} 包，現場卻多出 ${p.stock} 包。高度懷疑店員把別的口味誤刷成這款（例如把焦糖刷成黑鑽）！`);
+            }
+
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${p.name}</td>
+                    <td class="center" style="color:#2980B9;">${p.incoming}</td>
+                    <td class="center" style="color:#E67E22;">${p.sales}</td>
+                    <td class="center" style="color:#27AE60; font-weight:bold;">${p.stock}</td>
+                    <td class="center">${badge}<br><small style="color:#777;">應存: ${displayExpected}</small></td>
+                </tr>
+            `;
+        });
+
+        // 輸出報告
+        if (logs.length === 0) {
+            reportDiv.innerHTML = `✅ 【${storeNames[currentStore]}】本次精密對帳完成！\n考慮了週二/週五的進貨補貨後，所有核心品項的「期初 + 到貨 - 銷量」與現場實存完美吻合！未發現亂帳。`;
+            reportDiv.classList.remove('alert');
+        } else {
+            reportDiv.innerHTML = `❌ 【${storeNames[currentStore]}】抓到進銷存嚴重矛盾！請立刻核對補貨單與帳目：\n\n` + logs.slice(0, 5).join('\n\n') + (logs.length > 5 ? `\n\n（...還有其餘 ${logs.length - 5} 筆落差，請查看上方列表標示紅色與黃色品項）` : '');
+            reportDiv.classList.add('alert');
+        }
+    }
+
+    window.onload = function() {
+        initForm();
+        loadStoreData('zhongshan');
+    };
+</script>
+
+</body>
+</html>            padding: 20px 0;
             border-bottom: 2px solid var(--primary-color);
             margin-bottom: 30px;
         }
