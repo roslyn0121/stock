@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOVIN 門市全品項合理性稽核系統</title>
+    <style>
+        :root {
+            --primary-color: #E2F0D9; /* 奶油淡綠 */
+            --primary-dark: #70AD47;  /* 專櫃深綠 */
+            --bg-color: #FAFAFA;      /* 乳白基底 */
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --danger: #FFC7CE;
+            --danger-text: #9C0006;
+            --warning: #FFF2CC;
+            --warning-text: #9C6500;
+            --success: #C6EFCE;
+            --success-text: #006100;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--primary-dark);
+            letter-spacing: 1px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background-color: #EDEDED;
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-dark);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid #EAEAEA;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: var(--primary-dark);
+            border-left: 4px solid var(--primary-dark);
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            background-color: #F2F2F2;
+            padding: 6px 10px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            color: #444;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .grid-header {
+            font-weight: bold;
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+        }
+
+        label {
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #DDD;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-dark);
+        }
+
+        .btn {
+            background-color: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background-color: #5B8E37; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #EEE;
+            font-size: 13px;
+        }
+
+        th { background-color: #F9F9F9; font-weight: 600; text-align: center;}
+        td.center { text-align: center; }
+
+        .badge {
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .badge-danger { background-color: var(--danger); color: var(--danger-text); }
+        .badge-warning { background-color: var(--warning); color: var(--warning-text); }
+        .badge-success { background-color: var(--success); color: var(--success-text); }
+
+        .audit-log {
+            background-color: #F8F9FA;
+            border-left: 4px solid #6C757D;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-line;
+            margin-top: 20px;
+        }
+
+        .audit-log.alert {
+            border-left-color: #DC3545;
+            background-color: #FFF5F5;
+        }
+
+        .scroll-box {
+            max-height: 650px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>LOVIN 門市全品項合理性稽核系統</h1>
+        <p>對應門市實際品項清單，精準抓出 POS 亂刷帳、漏開、與庫存矛盾</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchStore('zhongshan')">中山誠品店 (日均2萬)</button>
+        <button class="tab-btn" onclick="switchStore('taipei')">台北車站店 (日均8千)</button>
+        <button class="tab-btn" onclick="switchStore('songyan')">松菸誠品店 (日均8千)</button>
+    </div>
+
+    <div class="main-grid">
+        <!-- 左側輸入表單 -->
+        <div class="card">
+            <h2 id="form-title">1. 輸入當期數據 (中山誠品店)</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label>填報週期</label>
+                    <select id="period">
+                        <option value="Thu">週四盤點表 (檢視週間銷量)</option>
+                        <option value="Mon">週一盤點表 (檢視週末大戰)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>當日/當期總營業額 ($)</label>
+                    <input type="number" id="revenue" placeholder="輸入平板顯示金額">
+                </div>
+            </div>
+
+            <div class="grid-inputs" style="border-bottom: 1px solid #DDD; padding-bottom: 5px; margin-bottom: 10px;">
+                <div class="grid-header" style="text-align: left;">商品品項名稱</div>
+                <div class="grid-header">平板後台銷量</div>
+                <div class="grid-header">現場實際庫存</div>
+            </div>
+
+            <div class="scroll-box" id="inputs-container">
+                <!-- 由 JavaScript 依據你給的清單動態生成 -->
+            </div>
+
+            <button class="btn" onclick="runAudit()">進行合理性交叉稽核</button>
+        </div>
+
+        <!-- 右側分析報告 -->
+        <div class="card">
+            <h2>2. 數據合理性分析報告</h2>
+            <p style="font-size: 13px; color: #666;">即時交叉比對後台銷量與實存落差：</p>
+            
+            <div style="max-height: 350px; overflow-y: auto; border: 1px solid #EEE; border-radius: 6px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>品項</th>
+                            <th>銷量</th>
+                            <th>實存</th>
+                            <th>判定</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-table-body">
+                        <tr><td colspan="4" style="text-align:center; color:#999;">暫無數據，請先執行稽核。</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="font-size: 15px; margin-top: 25px; margin-bottom: 10px; color: #333;">🔍 店長專屬「照妖鏡」觀測日誌</h3>
+            <div id="audit-report" class="audit-log">
+                請在左側輸入完當天銷售與盤點數，點擊「進行合理性交叉稽核」按鈕。
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStore = 'zhongshan';
+    const storeNames = { zhongshan: '中山誠品店', taipei: '台北車站店', songyan: '松菸誠品店' };
+
+    // 完全對應你給的商品清單
+    const productList = [
+        { cat: '隨手包系列', items: ['隨手包-焦糖', '隨手包-摩卡', '隨手包-洋蔥黑豆', '隨手包-黑鑽', '隨手包-椒鹽', '隨手包-榛果1', '隨手包-芥末', '隨手包-纖果', '隨手包-堅果', '隨手包-起司', '隨手包-雞排', '隨手包-太妃', '隨手包-珍奶'] },
+        { cat: '袋裝系列(個)', items: ['袋裝-堅果10', '袋裝-纖果13', '袋裝-腰果9', '袋裝-摩卡12', '袋裝-蔓越梅10', '袋裝-葡萄乾14', '袋裝-夏威夷豆7', '袋裝-枸杞11', '袋裝-核桃9'] },
+        { cat: '罐裝系列(個)', items: ['罐裝-堅果0', '罐裝-核桃25', '罐裝-腰果0', '罐裝-夏威夷豆8', '罐裝-胡桃0'] },
+        { cat: '茶包與試吃', items: ['烏龍茶包', '紅茶包', '試吃包'] },
+        { cat: '蛋捲系列', items: ['蛋捲-夏威夷28', '蛋捲-蔓越莓13'] },
+        { cat: '核心及常態單品', items: ['焦糖肉桂', '特濃拿鐵', '起司松露', '綜合堅果(金罐)'] },
+        { cat: '烏魚子頂級系列', items: ['烏魚子禮盒展示', '烏魚子禮盒', '烏魚子(冰箱)', '烏魚子空罐'] },
+        { cat: '常態/端午節慶禮盒', items: ['鐵盒蛋捲禮盒', '大禮盒-流金', '大禮盒-金霧', '大禮盒-端午日嚐', '中禮盒-華喜', '中禮盒-流金', '中禮盒-公益', '雲朵6入禮盒', '公益6入禮盒', '中禮盒-端午果韻', '紫語禮盒'] },
+        { cat: '包材與提袋備品', items: ['大禮盒封套-日式漆金', '大禮盒封套-青花瓷', '大禮盒封套-初心邀月', '中禮盒封套-愛無限', '中禮盒封套-青花瓷', '中禮盒封套-日式漆金', '中禮盒封套-初心邀月', '紫色單入罐袋', '霧金大提袋', '中霧紫提袋', '中亮綠提袋', '中玫紅提袋', '麻布袋紅', '麻布袋藍', '麻布袋紫', '麻布袋綠', '麻布袋橘'] }
+    ];
+
+    // 初始化動態生成輸入欄位
+    function initForm() {
+        const container = document.getElementById('inputs-container');
+        container.innerHTML = '';
+        
+        productList.forEach(group => {
+            const sec = document.createElement('div');
+            sec.className = 'section-title';
+            sec.innerText = group.cat;
+            container.appendChild(sec);
+            
+            group.items.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'grid-inputs';
+                
+                // 乾淨清爽的 ID 命名
+                const safeId = `prod_${group.cat}_${index}`;
+                
+                row.innerHTML = `
+                    <label title="${item}">${item}</label>
+                    <input type="number" id="sales_${safeId}" value="0" min="0">
+                    <input type="number" id="stock_${safeId}" value="0" min="0">
+                `;
+                container.appendChild(row);
+            });
+        });
+    }
+
+    function switchStore(storeKey) {
+        currentStore = storeKey;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('form-title').innerText = `1. 輸入 ${storeNames[storeKey]} 紀錄數據`;
+        loadStoreData(storeKey);
+    }
+
+    // 儲存與回載本機資料
+    function saveStoreData(storeKey, dataObj) { localStorage.setItem(`lovin_v4_${storeKey}`, JSON.stringify(dataObj)); }
+    function loadStoreData(storeKey) {
+        const saved = localStorage.getItem(`lovin_v4_${storeKey}`);
+        if(saved) {
+            const data = JSON.parse(saved);
+            document.getElementById('revenue').value = data.revenue || '';
+            productList.forEach(group => {
+                group.items.forEach((item, index) => {
+                    const safeId = `prod_${group.cat}_${index}`;
+                    document.getElementById(`sales_${safeId}`).value = data[`sales_${safeId}`] || 0;
+                    document.getElementById(`stock_${safeId}`).value = data[`stock_${safeId}`] || 0;
+                });
+            });
+        } else {
+            // 清空
+            document.getElementById('revenue').value = '';
+            document.querySelectorAll('input[type="number"]').forEach(input => { if(input.id !== 'revenue') input.value = 0; });
+        }
+    }
+
+    // 核心抓漏診斷邏輯
+    function runAudit() {
+        const tableBody = document.getElementById('audit-table-body');
+        const reportDiv = document.getElementById('audit-report');
+        tableBody.innerHTML = '';
+        
+        let logs = [];
+        let storeDataSave = { revenue: Number(document.getElementById('revenue').value) };
+        let allItemsChecked = [];
+
+        // 收集數據
+        productList.forEach(group => {
+            group.items.forEach((item, index) => {
+                const safeId = `prod_${group.cat}_${index}`;
+                const sVal = Number(document.getElementById(`sales_${safeId}`).value);
+                const kVal = Number(document.getElementById(`stock_${safeId}`).value);
+                
+                storeDataSave[`sales_${safeId}`] = sVal;
+                storeDataSave[`stock_${safeId}`] = kVal;
+                
+                allItemsChecked.push({ name: item, category: group.cat, sales: sVal, stock: kVal, id: safeId });
+            });
+        });
+
+        saveStoreData(currentStore, storeDataSave);
+
+        // 數據交叉稽核
+        allItemsChecked.forEach(p => {
+            let badge = '<span class="badge badge-success">正常</span>';
+            
+            // 抓漏規則 1：零銷售但現場直接空掉 (重大疑慮)
+            if (p.sales === 0 && p.stock === 0 && !p.name.includes('展示') && !p.name.includes('空罐') && !p.name.includes('試吃')) {
+                badge = '<span class="badge badge-danger">帳實不符/斷貨</span>';
+                logs.push(`🚨 【核心斷貨危機】「${p.name}」後台售出為 0 盒/包，但現場實際庫存居然也歸 0！這代表不是之前嚴重刷錯品項，就是現場沒貨卻忘了跟總倉叫貨，直接漏掉賺錢機會！`);
+            }
+            // 抓漏規則 2：有銷量但現場庫存非正常變動（輔助觀察）
+            else if (p.sales > 25 && p.stock > 100) {
+                badge = '<span class="badge badge-warning">流速異常</span>';
+            }
+
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${p.name}</td>
+                    <td class="center">${p.sales}</td>
+                    <td class="center">${p.stock}</td>
+                    <td class="center">${badge}</td>
+                </tr>
+            `;
+        });
+
+        // 抓漏規則 3：針對隨手包「亂刷 POS 帳」黃金交叉防呆 (拿最常出錯的 焦糖、摩卡、黑鑽 比對)
+        const sCaramel = allItemsChecked.find(x => x.name === '隨手包-焦糖');
+        const sMocca = allItemsChecked.find(x => x.name === '隨手包-摩卡');
+        const sBlack = allItemsChecked.find(x => x.name === '隨手包-黑鑽');
+
+        if(sBlack && sCaramel && sBlack.sales > 20 && sCaramel.sales === 0 && sCaramel.stock < sBlack.stock) {
+            logs.push(`💡 【隨手包刷錯現行犯】後台顯示「隨手包-黑鑽」大賣，但現場卻是「隨手包-焦糖」庫存空了！店員極度可能把客人拿的【焦糖口味】全部在 POS 機誤刷成【黑鑽口味】了，請立刻宣導！`);
+        }
+
+        // 抓漏規則 4：高價烏魚子防盜與拆裝
+        const fishBox = allItemsChecked.find(x => x.name === '烏魚子禮盒');
+        const fishRef = allItemsChecked.find(x => x.name === '烏魚子(冰箱)');
+        const fishEmp = allItemsChecked.find(x => x.name === '烏魚子空罐');
+        if(fishBox && fishRef && fishEmp && fishEmp.stock > fishBox.stock) {
+            logs.push(`⚠️ 【高價大宗漏洞】現場的「烏魚子空罐」(${fishEmp.stock}個)比組好的「烏魚子禮盒」(${fishBox.stock}盒)還要多。請嚴防店員私自拆散裝銷售、或冰箱拿取時漏過 POS 的漏洞。`);
+        }
+
+        // 綜合報告輸出
+        if (logs.length === 0) {
+            reportDiv.innerHTML = `✅ 【${storeNames[currentStore]}】數據分析具備基礎邏輯合理性！未發現明顯口味刷錯或嚴重帳實落差。請繼續保持！`;
+            reportDiv.classList.remove('alert');
+        } else {
+            reportDiv.innerHTML = `❌ 在【${storeNames[currentStore]}】的報表中揪出以下矛盾與危機，請店長核對：\n\n` + logs.join('\n\n');
+            reportDiv.classList.add('alert');
+        }
+    }
+
+    window.onload = function() {
+        initForm();
+        loadStoreData('zhongshan');
+    };
+</script>
+
+</body>
+</html>
